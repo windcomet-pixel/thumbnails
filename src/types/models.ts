@@ -1,5 +1,7 @@
 export type AspectRatio = '9:16' | '16:9' | '1:1' | 'custom'
 export type TextAlign = 'left' | 'center' | 'right'
+export type ExportFormat = 'png' | 'jpg' | 'webp'
+export type ImageFitMode = 'none' | 'cover' | 'contain'
 export type LayerRole =
   | 'background'
   | 'mainTitle'
@@ -60,6 +62,9 @@ export interface FontRecord {
   id: string
   family: string
   source: 'builtin' | 'user'
+  mime?: string
+  fileName?: string
+  blob?: Blob
   createdAt: number
   updatedAt: number
 }
@@ -68,6 +73,14 @@ export interface TextCharStyle {
   fill?: string
   fontWeight?: string | number
   fontSize?: number
+}
+
+export interface SafeAreaSettings {
+  enabled: boolean
+  top: number
+  bottom: number
+  right: number
+  left: number
 }
 
 export interface TextLayer {
@@ -123,6 +136,16 @@ export interface ImageLayer {
   originX: 'left' | 'center' | 'right'
   originY: 'top' | 'center' | 'bottom'
   assetId: string
+  originalAssetId?: string
+  cropX?: number
+  cropY?: number
+  sourceWidth?: number
+  sourceHeight?: number
+  brightness?: number
+  contrast?: number
+  saturation?: number
+  blur?: number
+  fitMode?: ImageFitMode
 }
 
 export interface ShapeLayer {
@@ -154,6 +177,7 @@ export interface CanvasSnapshot {
   height: number
   backgroundColor: string
   layers: CanvasLayer[]
+  safeArea?: SafeAreaSettings
 }
 
 export interface Template {
@@ -194,11 +218,21 @@ export interface AppSettings {
   lastPage: PageId
   lastProjectId?: string
   lastChannelId?: string
-  exportFormat: 'png' | 'jpg'
+  exportFormat: ExportFormat
   jpgQuality: number
+  webpQuality: number
+  autosaveEnabled: boolean
   seeded: boolean
   createdAt: number
   updatedAt: number
+}
+
+export const DEFAULT_SAFE_AREA: SafeAreaSettings = {
+  enabled: false,
+  top: 0.08,
+  bottom: 0.22,
+  right: 0.16,
+  left: 0.04,
 }
 
 export const CUSTOM_PROPS = [
@@ -206,5 +240,15 @@ export const CUSTOM_PROPS = [
   'heumsName',
   'heumsRole',
   'assetId',
+  'originalAssetId',
   'heumsLocked',
+  'heumsBrightness',
+  'heumsContrast',
+  'heumsSaturation',
+  'heumsBlur',
+  'heumsFitMode',
+  'heumsSourceWidth',
+  'heumsSourceHeight',
 ] as const
+
+export const VARIANT_NAMES = ['A', 'B', 'C'] as const

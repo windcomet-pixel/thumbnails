@@ -221,7 +221,17 @@ function templateFor(channel: Channel): Template {
 
 export async function ensureSeeded(): Promise<void> {
   const settings = await db.settings.get('app')
-  if (settings?.seeded) return
+  if (settings?.seeded) {
+    if (settings.webpQuality == null || settings.autosaveEnabled == null) {
+      await db.settings.put({
+        ...settings,
+        webpQuality: settings.webpQuality ?? 0.9,
+        autosaveEnabled: settings.autosaveEnabled ?? true,
+        updatedAt: now(),
+      })
+    }
+    return
+  }
 
   const t = now()
   const channels = presetChannels()
@@ -245,6 +255,8 @@ export async function ensureSeeded(): Promise<void> {
       lastChannelId: channels[0]?.id,
       exportFormat: 'png',
       jpgQuality: 0.92,
+      webpQuality: 0.9,
+      autosaveEnabled: true,
       seeded: true,
       createdAt: settings?.createdAt ?? t,
       updatedAt: t,
