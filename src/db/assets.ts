@@ -1,5 +1,6 @@
 import { db } from './database'
 import { createId, now } from '../lib/ids'
+import { BUILTIN_FONTS } from '../lib/builtinFonts'
 import { familyFromFileName, isAcceptedFont, registerFontRecord } from '../lib/fonts'
 import type { AssetRecord, FontRecord } from '../types/models'
 
@@ -96,7 +97,15 @@ export async function saveFontAsset(file: File): Promise<FontRecord> {
 }
 
 export async function listFonts(): Promise<FontRecord[]> {
-  return db.fonts.orderBy('family').toArray()
+  const fonts = await db.fonts.toArray()
+  const rank = (font: FontRecord) => {
+    if (font.family === 'Pretendard') return 0
+    const builtin = BUILTIN_FONTS.find((item) => item.family === font.family)
+    if (builtin?.korean) return 1
+    if (builtin) return 2
+    return 3
+  }
+  return fonts.sort((a, b) => rank(a) - rank(b) || a.family.localeCompare(b.family, 'ko'))
 }
 
 export async function deleteFont(id: string): Promise<void> {

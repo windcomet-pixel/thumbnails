@@ -12,7 +12,7 @@ import {
 } from 'fabric'
 import { getAssetUrl, saveImageAsset } from '../../db/assets'
 import { createId } from '../../lib/ids'
-import { ensureExportFonts, familiesInSnapshot } from '../../lib/fonts'
+import { ensureExportFonts, familiesInSnapshot, sampleTextInSnapshot } from '../../lib/fonts'
 import {
   applyImageFilters,
   loadSnapshot,
@@ -95,7 +95,7 @@ export class CanvasEngine {
   }
 
   async load(snapshot: CanvasSnapshot): Promise<void> {
-    await ensureExportFonts(familiesInSnapshot(snapshot)).catch(() => undefined)
+    await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot)).catch(() => undefined)
     this.applyingHistory = true
     this.exportSize = { width: snapshot.width, height: snapshot.height }
     this.safeArea = snapshot.safeArea
@@ -618,7 +618,8 @@ export class CanvasEngine {
   }
 
   async exportBlob(format: ExportFormat, quality: number): Promise<Blob> {
-    await ensureExportFonts(familiesInSnapshot(this.serialize()))
+    const snapshot = this.serialize()
+    await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot))
     const prevZoom = this.canvas.getZoom()
     const prevWidth = this.canvas.getWidth()
     const prevHeight = this.canvas.getHeight()

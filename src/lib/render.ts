@@ -1,5 +1,5 @@
 import { Canvas } from 'fabric'
-import { ensureExportFonts, familiesInSnapshot } from './fonts'
+import { ensureExportFonts, familiesInSnapshot, sampleTextInSnapshot } from './fonts'
 import { loadSnapshot } from './snapshot'
 import type { CanvasSnapshot, ExportFormat } from '../types/models'
 
@@ -8,7 +8,7 @@ export async function renderSnapshotBlob(
   format: ExportFormat,
   quality: number,
 ): Promise<Blob> {
-  await ensureExportFonts(familiesInSnapshot(snapshot))
+  await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot))
   const element = document.createElement('canvas')
   const canvas = new Canvas(element, {
     width: snapshot.width,

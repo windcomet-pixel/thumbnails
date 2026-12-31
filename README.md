@@ -42,7 +42,7 @@ npm run preview
 - **내 프로젝트**: 채널 필터, 프로젝트명·회차 검색, 제작일·수정일 정렬, 미리보기, 다시 열기, 복제, 삭제, 다운로드, 마스터 템플릿 저장.
 - **A/B/C 시안**: 시안 추가·복제, 시안별 독립 편집, 나란히 비교, 모바일 크기 비교, 시안별 다운로드, 최종 시안 지정.
 - **안전 영역**: 9:16에서 상단·하단·좌·우 가이드를 켜고 조절합니다. 텍스트가 위험 영역과 겹치면 경고합니다. 가이드와 경고는 내보내기 이미지에 들어가지 않습니다.
-- **사용자 폰트**: 설정에서 TTF, OTF, WOFF2를 등록합니다. 내보내기 전에 사용 중인 폰트 로딩을 확인합니다.
+- **사용자 폰트**: 설정에서 TTF, OTF, WOFF2를 등록합니다. 기본 제공 폰트와 함께 텍스트 속성에서 선택할 수 있습니다. 내보내기 전에 사용 중인 폰트 로딩을 확인합니다.
 - **백업·복원**: 채널, 프로젝트, 템플릿, 이미지, 폰트, 설정을 버전 정보가 있는 ZIP으로 저장합니다. 가져올 때 유효성을 검사하고, 덮어쓰기 전에 확인합니다.
 - **이미지 효과**: Cover, Contain, 자르기, 밝기, 대비, 채도, 흐림, 투명도, 교체 후 원본 되돌리기.
 
@@ -74,6 +74,34 @@ npm run preview
 - Pretendard
 - JSZip
 
+## 기본 제공 폰트
+
+앱은 재배포가 허용된 무료 글꼴을 함께 제공합니다. 한글 커버리지를 우선했고, 영문·디스플레이용 글꼴도 넣었습니다. 각 글꼴 폴더에 라이선스 파일을 함께 둡니다. 글꼴 파일만 따로 판매하지 않습니다.
+
+기존에 포함되어 있던 글꼴은 **Pretendard** 하나였습니다. 아래 목록이 현재 기본 제공 글꼴입니다.
+
+### 한글
+
+Pretendard, Noto Sans KR, Noto Serif KR, Nanum Gothic, Nanum Myeongjo, Nanum Pen Script, Nanum Brush Script, Nanum Gothic Coding, Black Han Sans, Do Hyeon, Jua, Gothic A1, Gowun Dodum, Gowun Batang, IBM Plex Sans KR, Song Myung, Hahmlet, Poor Story, Hi Melody, Gaegu, Sunflower, Stylish, Single Day, Dokdo, East Sea Dokdo, Gamja Flower, Kirang Haerang, Cute Font, Yeon Sung, Dongle, Gasoek One, Orbit, Black And White Picture, Grandiflora One, Moirai One, Bagel Fat One, Gugi, Gmarket Sans, Cafe24 Ssurround, Cafe24 Dangdanghae, Cafe24 Ohsquare, Cafe24 Shiningstar, Cafe24 Dongdong, Cafe24 Ssurround air, Cafe24 Oneprettynight, Cafe24 Danjunghae, Cafe24 Simplehae, Cafe24 Syongsyong, Cafe24 Ssukssuk, Cafe24 Ohsquare air
+
+### 영문·디스플레이
+
+Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Merriweather, Playfair Display, Oswald, Anton, Bebas Neue, Cinzel, Abril Fatface, Archivo Black, Righteous, Pacifico
+
+### 라이선스
+
+| 글꼴 | 라이선스 | 라이선스 파일 |
+| --- | --- | --- |
+| Pretendard | SIL Open Font License 1.1 | `public/fonts/pretendard/OFL.txt`, npm `pretendard` 패키지 |
+| Google Fonts의 Noto, Nanum, Black Han Sans 등 위 한글·영문 글꼴 | SIL Open Font License 1.1 | 각 `public/fonts/<이름>/OFL.txt` |
+| Gmarket Sans | SIL Open Font License 1.1 | `public/fonts/gmarket-sans/OFL.txt` |
+| Cafe24 Ssurround, Cafe24 Dangdanghae | SIL Open Font License 1.1 | 각 폴더의 `License-*.pdf` |
+| 나머지 Cafe24 글꼴 | SIL Open Font License 1.1 | 각 폴더의 `License.txt` |
+
+Gmarket Sans는 공식 TTF를 수정하지 않고 넣었습니다. Google Fonts와 Cafe24 글꼴은 웹용 WOFF2로 서브셋했습니다. 라틴 전용 글꼴에는 한글 글리프가 없으므로, 한글 문구에는 한글 글꼴을 선택하세요.
+
+사용자 업로드 폰트 기능은 그대로 유지됩니다.
+
 ## 프로젝트 구조
 
 ```
@@ -96,6 +124,7 @@ src/
 ```bash
 node scripts/phase1-verify.mjs
 node scripts/phase2-verify.mjs
+node scripts/font-verify.mjs
 ```
 
 ### Phase 1
@@ -143,6 +172,10 @@ node scripts/phase2-verify.mjs
 | 복원 프로젝트 다시 열기 | 통과 |
 
 `npm run build`도 성공했습니다.
+
+### 기본 제공 폰트
+
+2026-12-31에 Chromium에서 `node scripts/font-verify.mjs`로 확인했습니다. 폰트 선택 목록에 기본 글꼴 66개가 표시되고, `Noto Sans KR`와 `Black Han Sans`로 한글 `갑자기 주말에 출근하라고요?`를 내보냈으며, `Bebas Neue`로 영문 `WEEKEND SHIFT`를 내보냈습니다. 설정 화면의 사용자 폰트 업로드는 그대로입니다.
 
 ## 이후 단계
 

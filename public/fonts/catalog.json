@@ -1,0 +1,1035 @@
+{
+  "fonts": [
+    {
+      "family": "Noto Sans KR",
+      "slug": "noto-sans-kr",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NotoSansKR-wght.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "bytes": 1060008
+        }
+      ]
+    },
+    {
+      "family": "Noto Serif KR",
+      "slug": "noto-serif-kr",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NotoSerifKR-wght.woff2",
+          "weight": "200 900",
+          "style": "normal",
+          "bytes": 1808840
+        }
+      ]
+    },
+    {
+      "family": "Nanum Gothic",
+      "slug": "nanum-gothic",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NanumGothic-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 344188
+        },
+        {
+          "file": "NanumGothic-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 420456
+        },
+        {
+          "file": "NanumGothic-ExtraBold.woff2",
+          "weight": "800",
+          "style": "normal",
+          "bytes": 381680
+        }
+      ]
+    },
+    {
+      "family": "Nanum Myeongjo",
+      "slug": "nanum-myeongjo",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NanumMyeongjo-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 502584
+        },
+        {
+          "file": "NanumMyeongjo-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 575684
+        },
+        {
+          "file": "NanumMyeongjo-ExtraBold.woff2",
+          "weight": "800",
+          "style": "normal",
+          "bytes": 693696
+        }
+      ]
+    },
+    {
+      "family": "Nanum Pen Script",
+      "slug": "nanum-pen-script",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NanumPenScript-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 593600
+        }
+      ]
+    },
+    {
+      "family": "Black Han Sans",
+      "slug": "black-han-sans",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "BlackHanSans-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 185356
+        }
+      ]
+    },
+    {
+      "family": "Do Hyeon",
+      "slug": "do-hyeon",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "DoHyeon-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 174096
+        }
+      ]
+    },
+    {
+      "family": "Jua",
+      "slug": "jua",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Jua-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 363028
+        }
+      ]
+    },
+    {
+      "family": "Gothic A1",
+      "slug": "gothic-a1",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GothicA1-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 245932
+        },
+        {
+          "file": "GothicA1-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 252824
+        },
+        {
+          "file": "GothicA1-Black.woff2",
+          "weight": "900",
+          "style": "normal",
+          "bytes": 240320
+        }
+      ]
+    },
+    {
+      "family": "Gowun Dodum",
+      "slug": "gowun-dodum",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GowunDodum-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 391000
+        }
+      ]
+    },
+    {
+      "family": "Gowun Batang",
+      "slug": "gowun-batang",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GowunBatang-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 475584
+        },
+        {
+          "file": "GowunBatang-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 432188
+        }
+      ]
+    },
+    {
+      "family": "IBM Plex Sans KR",
+      "slug": "ibm-plex-sans-kr",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "IBMPlexSansKR-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 525052
+        },
+        {
+          "file": "IBMPlexSansKR-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 504300
+        }
+      ]
+    },
+    {
+      "family": "Song Myung",
+      "slug": "song-myung",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "SongMyung-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 303892
+        }
+      ]
+    },
+    {
+      "family": "Hahmlet",
+      "slug": "hahmlet",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Hahmlet-wght.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "bytes": 640028
+        }
+      ]
+    },
+    {
+      "family": "Poor Story",
+      "slug": "poor-story",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "PoorStory-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 407256
+        }
+      ]
+    },
+    {
+      "family": "Hi Melody",
+      "slug": "hi-melody",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "HiMelody-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 806168
+        }
+      ]
+    },
+    {
+      "family": "Gaegu",
+      "slug": "gaegu",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Gaegu-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 283168
+        },
+        {
+          "file": "Gaegu-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 484656
+        }
+      ]
+    },
+    {
+      "family": "Sunflower",
+      "slug": "sunflower",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Sunflower-Medium.woff2",
+          "weight": "500",
+          "style": "normal",
+          "bytes": 118944
+        },
+        {
+          "file": "Sunflower-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 132100
+        }
+      ]
+    },
+    {
+      "family": "Stylish",
+      "slug": "stylish",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Stylish-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 965760
+        }
+      ]
+    },
+    {
+      "family": "Single Day",
+      "slug": "single-day",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "SingleDay-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 91324
+        }
+      ]
+    },
+    {
+      "family": "Dokdo",
+      "slug": "dokdo",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Dokdo-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 405748
+        }
+      ]
+    },
+    {
+      "family": "East Sea Dokdo",
+      "slug": "east-sea-dokdo",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "EastSeaDokdo-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 234696
+        }
+      ]
+    },
+    {
+      "family": "Gamja Flower",
+      "slug": "gamja-flower",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GamjaFlower-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 853744
+        }
+      ]
+    },
+    {
+      "family": "Kirang Haerang",
+      "slug": "kirang-haerang",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "KirangHaerang-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 768432
+        }
+      ]
+    },
+    {
+      "family": "Cute Font",
+      "slug": "cute-font",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "CuteFont-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 135864
+        }
+      ]
+    },
+    {
+      "family": "Yeon Sung",
+      "slug": "yeon-sung",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "YeonSung-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 495948
+        }
+      ]
+    },
+    {
+      "family": "Dongle",
+      "slug": "dongle",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Dongle-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 189512
+        },
+        {
+          "file": "Dongle-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 191904
+        }
+      ]
+    },
+    {
+      "family": "Gasoek One",
+      "slug": "gasoek-one",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GasoekOne-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 292204
+        }
+      ]
+    },
+    {
+      "family": "Orbit",
+      "slug": "orbit",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Orbit-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 203100
+        }
+      ]
+    },
+    {
+      "family": "Black And White Picture",
+      "slug": "black-and-white-picture",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "BlackAndWhitePicture-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 439392
+        }
+      ]
+    },
+    {
+      "family": "Grandiflora One",
+      "slug": "grandiflora-one",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GrandifloraOne-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 331364
+        }
+      ]
+    },
+    {
+      "family": "Moirai One",
+      "slug": "moirai-one",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "MoiraiOne-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 527044
+        }
+      ]
+    },
+    {
+      "family": "Inter",
+      "slug": "inter",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Inter-opsz-wght.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "bytes": 97192
+        }
+      ]
+    },
+    {
+      "family": "Roboto",
+      "slug": "roboto",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Roboto-wdth-wght.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "bytes": 80920
+        }
+      ]
+    },
+    {
+      "family": "Playfair Display",
+      "slug": "playfair-display",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "PlayfairDisplay-wght.woff2",
+          "weight": "400 900",
+          "style": "normal",
+          "bytes": 49696
+        }
+      ]
+    },
+    {
+      "family": "Oswald",
+      "slug": "oswald",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Oswald-wght.woff2",
+          "weight": "200 700",
+          "style": "normal",
+          "bytes": 26252
+        }
+      ]
+    },
+    {
+      "family": "Anton",
+      "slug": "anton",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Anton-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 20176
+        }
+      ]
+    },
+    {
+      "family": "Poppins",
+      "slug": "poppins",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Poppins-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 8644
+        },
+        {
+          "file": "Poppins-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 8536
+        }
+      ]
+    },
+    {
+      "family": "Merriweather",
+      "slug": "merriweather",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Merriweather-opsz-wdth-wght.woff2",
+          "weight": "300 900",
+          "style": "normal",
+          "bytes": 738864
+        }
+      ]
+    },
+    {
+      "family": "Cinzel",
+      "slug": "cinzel",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Cinzel-wght.woff2",
+          "weight": "400 900",
+          "style": "normal",
+          "bytes": 34872
+        }
+      ]
+    },
+    {
+      "family": "Abril Fatface",
+      "slug": "abril-fatface",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "AbrilFatface-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 13344
+        }
+      ]
+    },
+    {
+      "family": "Archivo Black",
+      "slug": "archivo-black",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "ArchivoBlack-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 18192
+        }
+      ]
+    },
+    {
+      "family": "Righteous",
+      "slug": "righteous",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Righteous-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 12272
+        }
+      ]
+    },
+    {
+      "family": "Pacifico",
+      "slug": "pacifico",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Pacifico-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 35608
+        }
+      ]
+    },
+    {
+      "family": "Nanum Brush Script",
+      "slug": "nanum-brush-script",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NanumBrushScript-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 570004
+        }
+      ]
+    },
+    {
+      "family": "Bagel Fat One",
+      "slug": "bagel-fat-one",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "BagelFatOne-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 424436
+        }
+      ]
+    },
+    {
+      "family": "Open Sans",
+      "slug": "open-sans",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "OpenSans-wdth-wght.woff2",
+          "weight": "300 800",
+          "style": "normal",
+          "bytes": 88548
+        }
+      ]
+    },
+    {
+      "family": "Montserrat",
+      "slug": "montserrat",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Montserrat-wght.woff2",
+          "weight": "100 900",
+          "style": "normal",
+          "bytes": 53524
+        }
+      ]
+    },
+    {
+      "family": "Bebas Neue",
+      "slug": "bebas-neue",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "BebasNeue-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 13232
+        }
+      ]
+    },
+    {
+      "family": "Lato",
+      "slug": "lato",
+      "korean": false,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Lato-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 40492
+        },
+        {
+          "file": "Lato-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 40192
+        }
+      ]
+    },
+    {
+      "family": "Gugi",
+      "slug": "gugi",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "Gugi-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 176304
+        }
+      ]
+    },
+    {
+      "family": "Nanum Gothic Coding",
+      "slug": "nanum-gothic-coding",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "NanumGothicCoding-Regular.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 519948
+        },
+        {
+          "file": "NanumGothicCoding-Bold.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 533116
+        }
+      ]
+    },
+    {
+      "family": "Gmarket Sans",
+      "slug": "gmarket-sans",
+      "korean": true,
+      "license": "OFL-1.1",
+      "faces": [
+        {
+          "file": "GmarketSansTTFLight.ttf",
+          "weight": "300",
+          "style": "normal",
+          "bytes": 2413604,
+          "format": "truetype"
+        },
+        {
+          "file": "GmarketSansTTFMedium.ttf",
+          "weight": "500",
+          "style": "normal",
+          "bytes": 2417020,
+          "format": "truetype"
+        },
+        {
+          "file": "GmarketSansTTFBold.ttf",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 2511976,
+          "format": "truetype"
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Ssurround",
+      "slug": "cafe24-ssurround",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License-Ssurround.pdf",
+      "faces": [
+        {
+          "file": "Cafe24Ssurround-v2.0.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 376164
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Dangdanghae",
+      "slug": "cafe24-dangdanghae",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License-Dangdanghae.pdf",
+      "faces": [
+        {
+          "file": "Cafe24Dangdanghae-v2.0.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 302472
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Ohsquare",
+      "slug": "cafe24-ohsquare",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Ohsquare.woff2",
+          "weight": "700",
+          "style": "normal",
+          "bytes": 222048
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Shiningstar",
+      "slug": "cafe24-shiningstar",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Shiningstar.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 760544
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Dongdong",
+      "slug": "cafe24-dongdong",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Dongdong.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 303624
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Ssurround air",
+      "slug": "cafe24-ssurround-air",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24SsurroundAir.woff2",
+          "weight": "300",
+          "style": "normal",
+          "bytes": 807156
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Oneprettynight",
+      "slug": "cafe24-oneprettynight",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Oneprettynight.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 229856
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Danjunghae",
+      "slug": "cafe24-danjunghae",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Danjunghae.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 271664
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Simplehae",
+      "slug": "cafe24-simplehae",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Simplehae.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 145144
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Syongsyong",
+      "slug": "cafe24-syongsyong",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Syongsyong.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 306376
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Ssukssuk",
+      "slug": "cafe24-ssukssuk",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Ssukssuk.woff2",
+          "weight": "400",
+          "style": "normal",
+          "bytes": 359624
+        }
+      ]
+    },
+    {
+      "family": "Cafe24 Ohsquare air",
+      "slug": "cafe24-ohsquare-air",
+      "korean": true,
+      "license": "OFL-1.1",
+      "licenseFile": "License.txt",
+      "faces": [
+        {
+          "file": "Cafe24Ohsquareair.woff2",
+          "weight": "300",
+          "style": "normal",
+          "bytes": 213884
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "family": "여기어때 잘난체",
+      "reason": "공식 배포 파일을 확인하지 못했고, 라이선스가 수정본 재배포를 금지합니다."
+    },
+    {
+      "family": "산돌 유료 글꼴",
+      "reason": "유료 라이선스이거나 재배포가 허용되지 않습니다."
+    }
+  ]
+}

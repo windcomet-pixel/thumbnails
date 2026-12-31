@@ -72,7 +72,9 @@ export function SettingsPage() {
 
         <div className="space-y-3 rounded-xl border border-line bg-panel p-5">
           <h2 className="font-medium">사용자 폰트</h2>
-          <p className="text-sm text-muted">TTF, OTF, WOFF2 파일을 등록하면 텍스트 속성에서 선택할 수 있습니다.</p>
+          <p className="text-sm text-muted">
+            기본 제공 폰트는 SIL Open Font License 등으로 재배포가 허용된 글꼴입니다. TTF, OTF, WOFF2 파일을 등록하면 텍스트 속성에서 선택할 수 있습니다.
+          </p>
           <label className="btn" data-testid="upload-font">
             폰트 업로드
             <input

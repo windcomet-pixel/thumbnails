@@ -27,7 +27,7 @@ import { CanvasEngine, fitScale } from '../features/canvas/CanvasEngine'
 import { blobDimensions, downloadBlob } from '../lib/download'
 import { buildExportFilename } from '../lib/filename'
 import { formatBytes } from '../lib/format'
-import { isTypingTarget } from '../lib/fonts'
+import { isTypingTarget, loadFontFamily } from '../lib/fonts'
 import { renderSnapshotBlob } from '../lib/render'
 import { isPortraitShorts, normalizeSafeArea, overlappingTextLayers } from '../lib/safeArea'
 import { emptyCanvas } from '../db/repository'
@@ -765,6 +765,7 @@ export function EditorPage() {
 
         <aside className="overflow-auto border-l border-line bg-panel p-4 text-sm">
           <h2 className="mb-3 font-medium">속성</h2>
+          {exportError && !exportOpen && <p className="mb-3 text-sm text-amber-300">{exportError}</p>}
           {!selected && <p className="text-muted">객체를 선택하면 속성을 편집할 수 있습니다.</p>}
           {selected?.type === 'text' && (
             <TextProperties
@@ -776,7 +777,15 @@ export function EditorPage() {
               onPartialStart={setPartialStart}
               onPartialEnd={setPartialEnd}
               onPartialColor={setPartialColor}
-              onChange={(patch) => engineRef.current?.updateActive(patch)}
+              onChange={(patch) => {
+                if (typeof patch.fontFamily === 'string') {
+                  void loadFontFamily(patch.fontFamily)
+                    .then(() => engineRef.current?.updateActive(patch))
+                    .catch((error: unknown) => setExportError(error instanceof Error ? error.message : '폰트를 불러오지 못했습니다.'))
+                  return
+                }
+                engineRef.current?.updateActive(patch)
+              }}
               onPartial={() => engineRef.current?.applyPartialFill(partialStart, partialEnd, partialColor)}
             />
           )}
