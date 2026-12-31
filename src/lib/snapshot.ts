@@ -312,6 +312,7 @@ export function serializeCanvas(
 ): CanvasSnapshot {
   const layers = canvas
     .getObjects()
+    .filter((obj) => !obj.excludeFromExport)
     .map((obj) => objectToLayer(obj))
     .filter((layer): layer is CanvasLayer => Boolean(layer))
   return {

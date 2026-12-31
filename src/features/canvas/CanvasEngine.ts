@@ -13,6 +13,7 @@ import {
 import { getAssetUrl, saveImageAsset } from '../../db/assets'
 import { createId } from '../../lib/ids'
 import { ensureExportFonts, familiesInSnapshot, sampleTextInSnapshot } from '../../lib/fonts'
+import { renderSnapshotBlob } from '../../lib/render'
 import {
   applyImageFilters,
   loadSnapshot,
@@ -79,11 +80,11 @@ export class CanvasEngine {
   private bindEvents() {
     const canvas = this.canvas
     canvas.on('object:modified', () => this.commitHistory())
-    canvas.on('object:added', () => {
-      if (!this.applyingHistory) this.commitHistory()
+    canvas.on('object:added', (event) => {
+      if (!this.applyingHistory && !isTransientGuide(event.target)) this.commitHistory()
     })
-    canvas.on('object:removed', () => {
-      if (!this.applyingHistory) this.commitHistory()
+    canvas.on('object:removed', (event) => {
+      if (!this.applyingHistory && !isTransientGuide(event.target)) this.commitHistory()
     })
     canvas.on('text:changed', () => this.commitHistory())
     canvas.on('selection:created', () => this.emit())
@@ -618,27 +619,7 @@ export class CanvasEngine {
   }
 
   async exportBlob(format: ExportFormat, quality: number): Promise<Blob> {
-    const snapshot = this.serialize()
-    await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot))
-    const prevZoom = this.canvas.getZoom()
-    const prevWidth = this.canvas.getWidth()
-    const prevHeight = this.canvas.getHeight()
-    this.canvas.discardActiveObject()
-    this.clearGuides()
-    this.canvas.setDimensions({ width: this.exportSize.width, height: this.exportSize.height })
-    this.canvas.setZoom(1)
-    this.canvas.requestRenderAll()
-    const blob = await this.canvas.toBlob({
-      format: format === 'jpg' ? 'jpeg' : format,
-      quality,
-      multiplier: 1,
-      enableRetinaScaling: false,
-    })
-    this.canvas.setDimensions({ width: prevWidth, height: prevHeight })
-    this.canvas.setZoom(prevZoom)
-    this.canvas.requestRenderAll()
-    if (!blob) throw new Error('이미지를 만들지 못했습니다.')
-    return blob
+    return renderSnapshotBlob(this.serialize(), format, quality)
   }
 
   async previewDataUrl(): Promise<string> {
@@ -738,6 +719,10 @@ const CUSTOM_CLONE = [
   'heumsSourceWidth',
   'heumsSourceHeight',
 ]
+
+function isTransientGuide(obj?: FabricObject) {
+  return Boolean(obj?.excludeFromExport)
+}
 
 function clamp01(value: number) {
   if (!Number.isFinite(value)) return 0
