@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   captureVideoFrame,
   captureVideoThumbnail,
+  drawCoverFrame,
   formatVideoTime,
   frameTimesInRange,
   loadVideoElement,
@@ -15,17 +16,36 @@ export interface AppliedVideoFrame {
   height: number
 }
 
+const PREVIEW_MAX_SIDE = 720
+
+function previewSize(canvasWidth?: number, canvasHeight?: number, videoWidth = 0, videoHeight = 0) {
+  const width = canvasWidth && canvasWidth > 0 ? canvasWidth : videoWidth
+  const height = canvasHeight && canvasHeight > 0 ? canvasHeight : videoHeight
+  if (width < 1 || height < 1) return { width: 0, height: 0 }
+  const scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(width, height))
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
+}
+
 export function VideoFramePicker({
   file,
+  canvasWidth,
+  canvasHeight,
   onApply,
   onCancel,
 }: {
   file: File
+  canvasWidth?: number
+  canvasHeight?: number
   onApply: (frame: AppliedVideoFrame) => Promise<void> | void
   onCancel: () => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const stripVideoRef = useRef<HTMLVideoElement>(null)
+  const stillCanvasRef = useRef<HTMLCanvasElement>(null)
+  const canvasSizeRef = useRef({ width: canvasWidth, height: canvasHeight })
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [duration, setDuration] = useState(0)
@@ -36,6 +56,26 @@ export function VideoFramePicker({
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [filmstrip, setFilmstrip] = useState<{ time: number; url: string }[]>([])
+  const [previewReady, setPreviewReady] = useState(false)
+  const [videoSize, setVideoSize] = useState({ width: 0, height: 0 })
+
+  useEffect(() => {
+    canvasSizeRef.current = { width: canvasWidth, height: canvasHeight }
+  }, [canvasWidth, canvasHeight])
+
+  function drawAppliedPreview() {
+    const video = videoRef.current
+    const canvas = stillCanvasRef.current
+    if (!video || !canvas) return
+    const size = previewSize(
+      canvasSizeRef.current.width,
+      canvasSizeRef.current.height,
+      video.videoWidth,
+      video.videoHeight,
+    )
+    const drawn = drawCoverFrame(video, canvas, size.width, size.height)
+    if (drawn) setPreviewReady((current) => current || true)
+  }
 
   useEffect(() => {
     const video = videoRef.current
@@ -44,6 +84,7 @@ export function VideoFramePicker({
     const url = URL.createObjectURL(file)
     const strip = stripVideoRef.current
     setReady(false)
+    setPreviewReady(false)
     setError('')
     setStatus('')
     setFilmstrip([])
@@ -55,9 +96,11 @@ export function VideoFramePicker({
         setRangeStart(0)
         setRangeEnd(nextDuration)
         setCurrentTime(0)
+        setVideoSize({ width: video.videoWidth, height: video.videoHeight })
         await seekVideo(video, 0)
         if (disposed) return
         setReady(true)
+        drawAppliedPreview()
       })
       .catch((reason: unknown) => {
         if (!disposed) setError(reason instanceof Error ? reason.message : '영상을 열 수 없습니다.')
@@ -79,18 +122,47 @@ export function VideoFramePicker({
   useEffect(() => {
     const video = videoRef.current
     if (!video || !ready) return
-    const onTime = () => setCurrentTime(video.currentTime)
-    const onPlay = () => setPlaying(true)
-    const onPause = () => setPlaying(false)
+    let frameId = 0
+    let disposed = false
+    const onTime = () => {
+      setCurrentTime(video.currentTime)
+      drawAppliedPreview()
+    }
+    const onPlay = () => {
+      setPlaying(true)
+      const tick = () => {
+        if (disposed) return
+        setCurrentTime(video.currentTime)
+        drawAppliedPreview()
+        if (!video.paused && !video.ended) frameId = requestAnimationFrame(tick)
+      }
+      frameId = requestAnimationFrame(tick)
+    }
+    const onPause = () => {
+      setPlaying(false)
+      setCurrentTime(video.currentTime)
+      drawAppliedPreview()
+    }
+    const onSeeked = () => {
+      setCurrentTime(video.currentTime)
+      drawAppliedPreview()
+    }
     video.addEventListener('timeupdate', onTime)
     video.addEventListener('play', onPlay)
     video.addEventListener('pause', onPause)
+    video.addEventListener('seeked', onSeeked)
+    video.addEventListener('loadeddata', onSeeked)
+    drawAppliedPreview()
     return () => {
+      disposed = true
+      cancelAnimationFrame(frameId)
       video.removeEventListener('timeupdate', onTime)
       video.removeEventListener('play', onPlay)
       video.removeEventListener('pause', onPause)
+      video.removeEventListener('seeked', onSeeked)
+      video.removeEventListener('loadeddata', onSeeked)
     }
-  }, [ready])
+  }, [ready, canvasWidth, canvasHeight])
 
   useEffect(() => {
     const video = stripVideoRef.current
@@ -122,6 +194,7 @@ export function VideoFramePicker({
     video.pause()
     await seekVideo(video, next)
     setCurrentTime(video.currentTime)
+    drawAppliedPreview()
   }
 
   function updateRange(nextStart: number, nextEnd: number) {
@@ -148,6 +221,7 @@ export function VideoFramePicker({
           video.addEventListener('error', () => reject(new Error('장면을 읽을 수 없습니다.')), { once: true })
         })
       }
+      drawAppliedPreview()
       const blob = await captureVideoFrame(video, 'image/png')
       const stamp = formatVideoTime(video.currentTime).replace(':', '-')
       const base = file.name.replace(/\.[^.]+$/, '') || 'video'
@@ -175,9 +249,13 @@ export function VideoFramePicker({
     }
   }
 
+  const appliedWidth = canvasWidth && canvasWidth > 0 ? canvasWidth : videoSize.width
+  const appliedHeight = canvasHeight && canvasHeight > 0 ? canvasHeight : videoSize.height
+  const previewAspect = appliedWidth > 0 && appliedHeight > 0 ? `${appliedWidth} / ${appliedHeight}` : '9 / 16'
+
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-4" data-testid="video-picker" data-ready={ready ? 'true' : 'false'}>
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-line bg-panel">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-panel">
         <div className="min-h-0 flex-1 overflow-auto p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -191,13 +269,47 @@ export function VideoFramePicker({
           </button>
         </div>
 
-        <video
-          ref={videoRef}
-          className="mt-4 max-h-[32vh] w-full rounded-lg bg-black object-contain"
-          controls
-          playsInline
-          data-testid="video-preview"
-        />
+        <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(180px,0.85fr)]">
+          <div className="order-2 md:order-1">
+            <div className="mb-2 text-xs text-muted">재생 화면</div>
+            <video
+              ref={videoRef}
+              className="max-h-[32vh] w-full rounded-lg bg-black object-contain"
+              controls
+              playsInline
+              data-testid="video-preview"
+            />
+            <p className="mt-2 text-[11px] text-muted">재생하거나 시점을 옮기면 적용될 장면이 함께 바뀝니다.</p>
+          </div>
+          <div className="order-1 md:order-2">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <div className="text-xs text-muted">배경에 적용될 장면</div>
+              <div className="text-[11px] text-muted" data-testid="video-applied-preview-time">
+                {formatVideoTime(currentTime)}
+                {appliedWidth > 0 && appliedHeight > 0 ? ` · ${appliedWidth}×${appliedHeight}` : ''}
+              </div>
+            </div>
+            <div
+              className={`mx-auto flex items-center justify-center overflow-hidden rounded-lg border border-line bg-black ${
+                appliedHeight >= appliedWidth
+                  ? 'h-[min(28vh,280px)] w-auto max-w-full md:h-[min(36vh,420px)]'
+                  : 'max-h-[28vh] w-full md:max-h-[36vh]'
+              }`}
+              style={{ aspectRatio: previewAspect }}
+              data-testid="video-applied-preview"
+              data-preview-ready={previewReady ? 'true' : 'false'}
+            >
+              <canvas
+                ref={stillCanvasRef}
+                className="h-full w-full object-cover"
+                aria-label="배경에 적용될 장면 미리보기"
+              />
+            </div>
+            <p className="mt-2 text-[11px] text-muted">
+              재생 버튼과 플레이어 표시 없이, 배경에 들어가는 비율로 보여 줍니다.
+            </p>
+          </div>
+        </div>
         <video ref={stripVideoRef} className="hidden" muted playsInline preload="auto" />
 
         {error && (

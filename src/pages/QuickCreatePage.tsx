@@ -272,6 +272,8 @@ export function QuickCreatePage({
       {videoFile && (
         <VideoFramePicker
           file={videoFile}
+          canvasWidth={channel?.width}
+          canvasHeight={channel?.height}
           onCancel={() => setVideoFile(undefined)}
           onApply={async (frame) => {
             await ensurePreviewProject()

@@ -853,6 +853,8 @@ export function EditorPage() {
       {videoFile && (
         <VideoFramePicker
           file={videoFile}
+          canvasWidth={engine?.exportSize.width}
+          canvasHeight={engine?.exportSize.height}
           onCancel={() => setVideoFile(undefined)}
           onApply={async (frame) => {
             await applyVideoFrame(frame.file)
