@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { isAcceptedImage } from '../db/assets'
 import { createProjectFromTemplate, getProjectBundle, saveProjectCanvas } from '../db/repository'
 import { CanvasEngine, fitScale } from '../features/canvas/CanvasEngine'
+import { VideoFramePicker } from '../features/video/VideoFramePicker'
 import { blobDimensions, downloadBlob } from '../lib/download'
 import { buildExportFilename } from '../lib/filename'
+import { isAcceptedVideo } from '../lib/video'
 import { useAppStore } from '../stores/appStore'
 
 export function QuickCreatePage({
@@ -22,6 +24,9 @@ export function QuickCreatePage({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<CanvasEngine | null>(null)
+  const previewReadyRef = useRef(false)
+  const [videoFile, setVideoFile] = useState<File>()
+  const [backgroundNote, setBackgroundNote] = useState('')
 
   const channel = channels.find((item) => item.id === channelId)
   const channelTemplates = useMemo(() => templates.filter((item) => item.channelId === channelId), [templates, channelId])
@@ -38,15 +43,28 @@ export function QuickCreatePage({
       name: mainTitle || `${channel?.name ?? '썸네일'} 빠른 제작`,
       episode,
     })
+    previewReadyRef.current = false
     setProjectId(project.id)
     await refresh()
     return project.id
+  }
+
+  async function waitForEngine() {
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (engineRef.current && previewReadyRef.current) return
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      if (engineRef.current) return
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
   }
 
   useEffect(() => {
     let disposed = false
     async function mount() {
       if (!projectId || !canvasRef.current) return
+      previewReadyRef.current = false
       const bundle = await getProjectBundle(projectId)
       if (!bundle || disposed || !canvasRef.current) return
       engineRef.current?.dispose()
@@ -56,6 +74,7 @@ export function QuickCreatePage({
       })
       engineRef.current = engine
       await engine.load(bundle.variant.canvas)
+      if (!disposed) previewReadyRef.current = true
       const stage = stageRef.current
       if (stage) {
         engine.setDisplayScale(fitScale(stage.clientWidth, stage.clientHeight, engine.exportSize.width, engine.exportSize.height))
@@ -136,23 +155,42 @@ export function QuickCreatePage({
           </div>
         )}
         {step === 3 && (
-          <label className="btn mt-4 w-full">
-            배경 이미지 업로드
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              hidden
-              data-testid="quick-background"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (!file || !isAcceptedImage(file)) return
-                void ensurePreviewProject().then(async () => {
-                  await new Promise((resolve) => setTimeout(resolve, 50))
-                  await engineRef.current?.replaceBackground(file)
-                })
-              }}
-            />
-          </label>
+          <div className="mt-4 space-y-2">
+            <label className="btn w-full">
+              배경 이미지 업로드
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                data-testid="quick-background"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (!file || !isAcceptedImage(file)) return
+                  void ensurePreviewProject().then(async () => {
+                    await waitForEngine()
+                    await engineRef.current?.replaceBackground(file)
+                    setBackgroundNote('배경 이미지를 적용했습니다.')
+                  })
+                }}
+              />
+            </label>
+            <label className="btn w-full" data-testid="quick-upload-video">
+              배경 영상 업로드
+              <input
+                type="file"
+                accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*"
+                hidden
+                data-testid="quick-video"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file && isAcceptedVideo(file)) setVideoFile(file)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+            <p className="text-xs text-muted">영상은 브라우저에서 재생하며, 고른 장면만 배경 이미지로 적용합니다.</p>
+            {backgroundNote && <p className="text-xs text-accent" data-testid="quick-background-note">{backgroundNote}</p>}
+          </div>
         )}
         {step === 4 && (
           <input className="field mt-4" data-testid="quick-main-title" placeholder="메인 제목" value={mainTitle} onChange={(e) => setMainTitle(e.target.value)} />
@@ -231,6 +269,18 @@ export function QuickCreatePage({
       <div ref={stageRef} className="flex items-center justify-center bg-[#0c0e12]">
         {projectId ? <canvas ref={canvasRef} data-testid="quick-canvas" /> : <div className="text-sm text-muted">템플릿을 선택하면 미리보기가 나타납니다.</div>}
       </div>
+      {videoFile && (
+        <VideoFramePicker
+          file={videoFile}
+          onCancel={() => setVideoFile(undefined)}
+          onApply={async (frame) => {
+            await ensurePreviewProject()
+            await waitForEngine()
+            await engineRef.current?.replaceBackground(frame.file)
+            setBackgroundNote(`${frame.file.name} 장면을 배경으로 적용했습니다.`)
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import {
   Copy,
   Download,
   Eye,
+  Film,
   ImagePlus,
   Layers,
   Redo2,
@@ -12,6 +13,8 @@ import {
   Undo2,
 } from 'lucide-react'
 import { isAcceptedImage } from '../db/assets'
+import { VideoFramePicker } from '../features/video/VideoFramePicker'
+import { isAcceptedVideo } from '../lib/video'
 import {
   createProject,
   createTemplateFromCanvas,
@@ -77,6 +80,7 @@ export function EditorPage() {
   const [compareMobile, setCompareMobile] = useState(false)
   const [compareUrls, setCompareUrls] = useState<{ id: string; name: string; url: string; isFinal: boolean }[]>([])
   const [crop, setCrop] = useState({ left: 0, top: 0, right: 0, bottom: 0 })
+  const [videoFile, setVideoFile] = useState<File>()
 
   const channel = channels.find((item) => item.id === channelId)
   const engine = engineRef.current
@@ -378,10 +382,24 @@ export function EditorPage() {
   async function onFiles(files: FileList | File[], role: CanvasLayer['role'] = 'image') {
     const current = engineRef.current
     if (!current) return
-    const file = [...files].find(isAcceptedImage)
+    const list = [...files]
+    if (role === 'background') {
+      const video = list.find(isAcceptedVideo)
+      if (video) {
+        setVideoFile(video)
+        return
+      }
+    }
+    const file = list.find(isAcceptedImage)
     if (!file) return
     if (role === 'background') await current.replaceBackground(file)
     else await current.addImageFile(file, role)
+  }
+
+  async function applyVideoFrame(frame: File) {
+    const current = engineRef.current
+    if (!current) return
+    await current.replaceBackground(frame)
   }
 
   function updateSafeArea(patch: Partial<SafeAreaSettings>) {
@@ -586,6 +604,21 @@ export function EditorPage() {
                     onChange={(e) => e.target.files && void onFiles(e.target.files, 'background')}
                   />
                 </label>
+                <label className="btn w-full" data-testid="upload-video">
+                  <Film size={16} />
+                  배경 영상
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*"
+                    hidden
+                    data-testid="video-input"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file && isAcceptedVideo(file)) setVideoFile(file)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
                 <label className="btn w-full">
                   이미지 추가
                   <input
@@ -608,7 +641,7 @@ export function EditorPage() {
                     }}
                   />
                 </label>
-                <p className="text-xs text-muted">배경을 바꿔도 텍스트와 로고 위치는 유지됩니다. 교체한 이미지는 원본을 남겨 둡니다.</p>
+                <p className="text-xs text-muted">배경을 바꿔도 텍스트와 로고 위치는 유지됩니다. 교체한 이미지는 원본을 남겨 둡니다. 영상은 브라우저에서 장면을 골라 정지 이미지로 적용합니다.</p>
               </div>
             )}
             {tool === 'text' && (
@@ -816,6 +849,16 @@ export function EditorPage() {
           )}
         </aside>
       </div>
+
+      {videoFile && (
+        <VideoFramePicker
+          file={videoFile}
+          onCancel={() => setVideoFile(undefined)}
+          onApply={async (frame) => {
+            await applyVideoFrame(frame.file)
+          }}
+        />
+      )}
 
       {previewUrl && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/70" onClick={() => setPreviewUrl(undefined)}>
