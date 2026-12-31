@@ -12,14 +12,23 @@ import {
 } from 'fabric'
 import { getAssetUrl, saveImageAsset } from '../../db/assets'
 import { createId } from '../../lib/ids'
-import { ensureFontsLoaded } from '../../lib/fonts'
+import { ensureExportFonts, familiesInSnapshot, sampleTextInSnapshot } from '../../lib/fonts'
 import {
+  applyImageFilters,
   loadSnapshot,
   serializeCanvas,
   tagObject,
   type HeumsFabricObject,
 } from '../../lib/snapshot'
-import type { CanvasLayer, CanvasSnapshot, Channel, TextLayer } from '../../types/models'
+import type {
+  CanvasLayer,
+  CanvasSnapshot,
+  Channel,
+  ExportFormat,
+  ImageFitMode,
+  SafeAreaSettings,
+  TextLayer,
+} from '../../types/models'
 
 export interface SelectionInfo {
   ids: string[]
@@ -42,6 +51,7 @@ export class CanvasEngine {
   private displayScale = 1
   private spacePanning = false
   private imageTask: Promise<void> = Promise.resolve()
+  safeArea?: SafeAreaSettings
 
   constructor(element: HTMLCanvasElement, size: { width: number; height: number }) {
     this.exportSize = size
@@ -85,9 +95,10 @@ export class CanvasEngine {
   }
 
   async load(snapshot: CanvasSnapshot): Promise<void> {
-    await ensureFontsLoaded()
+    await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot)).catch(() => undefined)
     this.applyingHistory = true
     this.exportSize = { width: snapshot.width, height: snapshot.height }
+    this.safeArea = snapshot.safeArea
     await loadSnapshot(this.canvas, snapshot)
     this.applyingHistory = false
     this.history = [JSON.stringify(serializeCanvas(this.canvas, this.exportSize))]
@@ -96,7 +107,12 @@ export class CanvasEngine {
   }
 
   serialize(): CanvasSnapshot {
-    return serializeCanvas(this.canvas, this.exportSize)
+    return serializeCanvas(this.canvas, this.exportSize, this.safeArea)
+  }
+
+  setSafeArea(safeArea: SafeAreaSettings) {
+    this.safeArea = safeArea
+    this.emit()
   }
 
   setDisplayScale(scale: number) {
@@ -173,12 +189,21 @@ export class CanvasEngine {
       originX: 'left',
       originY: 'top',
     })
+    const taggedImage = image as HeumsFabricObject
+    taggedImage.heumsSourceWidth = image.width
+    taggedImage.heumsSourceHeight = image.height
+    taggedImage.heumsBrightness = 0
+    taggedImage.heumsContrast = 0
+    taggedImage.heumsSaturation = 0
+    taggedImage.heumsBlur = 0
+    taggedImage.heumsFitMode = role === 'background' ? 'cover' : 'none'
     tagObject(image, {
       id: createId('layer'),
       name: role === 'logo' ? '채널 로고' : role === 'background' ? '배경 이미지' : file.name,
       role,
       locked: role === 'logo',
       assetId: asset.id,
+      originalAssetId: asset.id,
     })
     if (role === 'background') {
       for (const obj of this.canvas.getObjects()) {
@@ -224,7 +249,13 @@ export class CanvasEngine {
       originX: 'left',
       originY: 'top',
     })
-    ;(existing as HeumsFabricObject).assetId = asset.id
+    const tagged = existing as HeumsFabricObject
+    if (!tagged.originalAssetId) tagged.originalAssetId = tagged.assetId
+    tagged.assetId = asset.id
+    tagged.heumsSourceWidth = existing.width
+    tagged.heumsSourceHeight = existing.height
+    tagged.heumsFitMode = 'cover'
+    existing.set({ cropX: 0, cropY: 0 })
     existing.setCoords()
     this.canvas.requestRenderAll()
     this.commitHistory()
@@ -247,7 +278,12 @@ export class CanvasEngine {
     const angle = active.angle
     await active.setSrc(url)
     active.set({ left, top, scaleX, scaleY, angle })
-    ;(active as HeumsFabricObject).assetId = asset.id
+    const tagged = active as HeumsFabricObject
+    if (!tagged.originalAssetId) tagged.originalAssetId = tagged.assetId
+    tagged.assetId = asset.id
+    tagged.heumsSourceWidth = active.width
+    tagged.heumsSourceHeight = active.height
+    active.set({ cropX: 0, cropY: 0 })
     active.setCoords()
     this.canvas.requestRenderAll()
     this.commitHistory()
@@ -306,6 +342,101 @@ export class CanvasEngine {
     this.canvas.add(obj)
     this.canvas.setActiveObject(obj)
     this.canvas.requestRenderAll()
+    this.emit()
+  }
+
+  applyFit(mode: Exclude<ImageFitMode, 'none'>) {
+    const active = this.canvas.getActiveObject()
+    if (!(active instanceof FabricImage)) return
+    const source = active.getOriginalSize()
+    const width = active.width || source.width || 1
+    const height = active.height || source.height || 1
+    const scale =
+      mode === 'cover'
+        ? Math.max(this.exportSize.width / width, this.exportSize.height / height)
+        : Math.min(this.exportSize.width / width, this.exportSize.height / height)
+    active.set({
+      scaleX: scale,
+      scaleY: scale,
+      left: (this.exportSize.width - width * scale) / 2,
+      top: (this.exportSize.height - height * scale) / 2,
+      angle: 0,
+      originX: 'left',
+      originY: 'top',
+    })
+    ;(active as HeumsFabricObject).heumsFitMode = mode
+    active.setCoords()
+    this.canvas.requestRenderAll()
+    this.commitHistory()
+    this.emit()
+  }
+
+  applyCropInsets(insets: { left: number; top: number; right: number; bottom: number }) {
+    const active = this.canvas.getActiveObject()
+    if (!(active instanceof FabricImage)) return
+    const source = active.getOriginalSize()
+    const sourceW = source.width || 1
+    const sourceH = source.height || 1
+    const cropX = Math.round(sourceW * clamp01(insets.left))
+    const cropY = Math.round(sourceH * clamp01(insets.top))
+    const cropRight = Math.round(sourceW * clamp01(insets.right))
+    const cropBottom = Math.round(sourceH * clamp01(insets.bottom))
+    const width = Math.max(8, sourceW - cropX - cropRight)
+    const height = Math.max(8, sourceH - cropY - cropBottom)
+    active.set({ cropX, cropY, width, height })
+    const tagged = active as HeumsFabricObject
+    tagged.heumsSourceWidth = sourceW
+    tagged.heumsSourceHeight = sourceH
+    tagged.heumsFitMode = 'none'
+    active.setCoords()
+    this.canvas.requestRenderAll()
+    this.commitHistory()
+    this.emit()
+  }
+
+  applySelectedFilters(values: { brightness?: number; contrast?: number; saturation?: number; blur?: number; opacity?: number }) {
+    const active = this.canvas.getActiveObject()
+    if (!(active instanceof FabricImage)) return
+    const tagged = active as HeumsFabricObject
+    if (typeof values.brightness === 'number') tagged.heumsBrightness = values.brightness
+    if (typeof values.contrast === 'number') tagged.heumsContrast = values.contrast
+    if (typeof values.saturation === 'number') tagged.heumsSaturation = values.saturation
+    if (typeof values.blur === 'number') tagged.heumsBlur = values.blur
+    if (typeof values.opacity === 'number') active.set('opacity', values.opacity)
+    applyImageFilters(active, {
+      brightness: tagged.heumsBrightness,
+      contrast: tagged.heumsContrast,
+      saturation: tagged.heumsSaturation,
+      blur: tagged.heumsBlur,
+    })
+    this.canvas.requestRenderAll()
+    this.commitHistory()
+    this.emit()
+  }
+
+  async restoreOriginalImage(): Promise<void> {
+    const active = this.canvas.getActiveObject()
+    if (!(active instanceof FabricImage)) return
+    const tagged = active as HeumsFabricObject
+    const originalId = tagged.originalAssetId
+    if (!originalId) return
+    const url = await getAssetUrl(originalId)
+    if (!url) return
+    await active.setSrc(url)
+    const source = active.getOriginalSize()
+    tagged.assetId = originalId
+    tagged.heumsSourceWidth = source.width
+    tagged.heumsSourceHeight = source.height
+    active.set({ cropX: 0, cropY: 0, width: source.width, height: source.height })
+    applyImageFilters(active, {
+      brightness: tagged.heumsBrightness,
+      contrast: tagged.heumsContrast,
+      saturation: tagged.heumsSaturation,
+      blur: tagged.heumsBlur,
+    })
+    active.setCoords()
+    this.canvas.requestRenderAll()
+    this.commitHistory()
     this.emit()
   }
 
@@ -479,14 +610,16 @@ export class CanvasEngine {
     if (!raw) return
     this.applyingHistory = true
     const snapshot = JSON.parse(raw) as CanvasSnapshot
+    this.safeArea = snapshot.safeArea
     await loadSnapshot(this.canvas, snapshot)
     this.applyingHistory = false
     this.setDisplayScale(this.displayScale)
     this.emit()
   }
 
-  async exportBlob(format: 'png' | 'jpg', quality: number): Promise<Blob> {
-    await ensureFontsLoaded()
+  async exportBlob(format: ExportFormat, quality: number): Promise<Blob> {
+    const snapshot = this.serialize()
+    await ensureExportFonts(familiesInSnapshot(snapshot), sampleTextInSnapshot(snapshot))
     const prevZoom = this.canvas.getZoom()
     const prevWidth = this.canvas.getWidth()
     const prevHeight = this.canvas.getHeight()
@@ -496,7 +629,7 @@ export class CanvasEngine {
     this.canvas.setZoom(1)
     this.canvas.requestRenderAll()
     const blob = await this.canvas.toBlob({
-      format: format === 'jpg' ? 'jpeg' : 'png',
+      format: format === 'jpg' ? 'jpeg' : format,
       quality,
       multiplier: 1,
       enableRetinaScaling: false,
@@ -590,7 +723,26 @@ export class CanvasEngine {
   }
 }
 
-const CUSTOM_CLONE = ['heumsId', 'heumsName', 'heumsRole', 'assetId', 'heumsLocked']
+const CUSTOM_CLONE = [
+  'heumsId',
+  'heumsName',
+  'heumsRole',
+  'assetId',
+  'originalAssetId',
+  'heumsLocked',
+  'heumsBrightness',
+  'heumsContrast',
+  'heumsSaturation',
+  'heumsBlur',
+  'heumsFitMode',
+  'heumsSourceWidth',
+  'heumsSourceHeight',
+]
+
+function clamp01(value: number) {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(0.45, Math.max(0, value))
+}
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

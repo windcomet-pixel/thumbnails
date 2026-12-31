@@ -6,12 +6,14 @@ import {
   Shadow,
   Textbox,
   Triangle,
+  filters,
   type Canvas,
 } from 'fabric'
 import { getAssetUrl } from '../db/assets'
 import type {
   CanvasLayer,
   CanvasSnapshot,
+  ImageFitMode,
   ImageLayer,
   ShapeLayer,
   TextLayer,
@@ -25,7 +27,15 @@ export type HeumsFabricObject = FabricObject & {
   heumsName?: string
   heumsRole?: CanvasLayer['role']
   assetId?: string
+  originalAssetId?: string
   heumsLocked?: boolean
+  heumsBrightness?: number
+  heumsContrast?: number
+  heumsSaturation?: number
+  heumsBlur?: number
+  heumsFitMode?: ImageFitMode
+  heumsSourceWidth?: number
+  heumsSourceHeight?: number
 }
 
 function applyLock(obj: FabricObject, locked: boolean) {
@@ -49,7 +59,14 @@ function readLock(obj: FabricObject): boolean {
 
 export function tagObject(
   obj: FabricObject,
-  meta: { id: string; name: string; role: CanvasLayer['role']; locked: boolean; assetId?: string },
+  meta: {
+    id: string
+    name: string
+    role: CanvasLayer['role']
+    locked: boolean
+    assetId?: string
+    originalAssetId?: string
+  },
 ) {
   const tagged = obj as HeumsFabricObject
   tagged.heumsId = meta.id
@@ -57,7 +74,21 @@ export function tagObject(
   tagged.heumsRole = meta.role
   tagged.heumsLocked = meta.locked
   if (meta.assetId) tagged.assetId = meta.assetId
+  if (meta.originalAssetId) tagged.originalAssetId = meta.originalAssetId
   applyLock(obj, meta.locked)
+}
+
+export function applyImageFilters(
+  image: FabricImage,
+  values: { brightness?: number; contrast?: number; saturation?: number; blur?: number },
+) {
+  const next: FabricImage['filters'] = []
+  if (values.brightness) next.push(new filters.Brightness({ brightness: values.brightness }))
+  if (values.contrast) next.push(new filters.Contrast({ contrast: values.contrast }))
+  if (values.saturation) next.push(new filters.Saturation({ saturation: values.saturation }))
+  if (values.blur) next.push(new filters.Blur({ blur: values.blur }))
+  image.filters = next
+  image.applyFilters()
 }
 
 export async function layerToObject(layer: CanvasLayer): Promise<FabricObject | null> {
@@ -107,6 +138,7 @@ export async function layerToObject(layer: CanvasLayer): Promise<FabricObject | 
     const url = await getAssetUrl(layer.assetId)
     if (!url) return null
     const image = await FabricImage.fromURL(url)
+    const source = image.getOriginalSize()
     image.set({
       left: layer.left,
       top: layer.top,
@@ -117,8 +149,24 @@ export async function layerToObject(layer: CanvasLayer): Promise<FabricObject | 
       originX: layer.originX,
       originY: layer.originY,
       visible: layer.visible,
+      cropX: layer.cropX ?? 0,
+      cropY: layer.cropY ?? 0,
+      width: layer.width || source.width,
+      height: layer.height || source.height,
     })
-    tagObject(image, layer)
+    const tagged = image as HeumsFabricObject
+    tagged.heumsBrightness = layer.brightness ?? 0
+    tagged.heumsContrast = layer.contrast ?? 0
+    tagged.heumsSaturation = layer.saturation ?? 0
+    tagged.heumsBlur = layer.blur ?? 0
+    tagged.heumsFitMode = layer.fitMode ?? 'none'
+    tagged.heumsSourceWidth = layer.sourceWidth ?? source.width
+    tagged.heumsSourceHeight = layer.sourceHeight ?? source.height
+    applyImageFilters(image, layer)
+    tagObject(image, {
+      ...layer,
+      originalAssetId: layer.originalAssetId ?? layer.assetId,
+    })
     return image
   }
 
@@ -223,12 +271,23 @@ export function objectToLayer(obj: FabricObject): CanvasLayer | null {
   if (obj instanceof FabricImage || obj.type === 'image') {
     const image = obj as FabricImage
     if (!tagged.assetId) return null
+    const source = image.getOriginalSize()
     const layer: ImageLayer = {
       ...base,
       type: 'image',
       width: image.width ?? 0,
       height: image.height ?? 0,
       assetId: tagged.assetId,
+      originalAssetId: tagged.originalAssetId ?? tagged.assetId,
+      cropX: image.cropX ?? 0,
+      cropY: image.cropY ?? 0,
+      sourceWidth: tagged.heumsSourceWidth ?? source.width,
+      sourceHeight: tagged.heumsSourceHeight ?? source.height,
+      brightness: tagged.heumsBrightness ?? 0,
+      contrast: tagged.heumsContrast ?? 0,
+      saturation: tagged.heumsSaturation ?? 0,
+      blur: tagged.heumsBlur ?? 0,
+      fitMode: tagged.heumsFitMode ?? 'none',
     }
     return layer
   }
@@ -246,7 +305,11 @@ export function objectToLayer(obj: FabricObject): CanvasLayer | null {
   return layer
 }
 
-export function serializeCanvas(canvas: Canvas, size: { width: number; height: number }): CanvasSnapshot {
+export function serializeCanvas(
+  canvas: Canvas,
+  size: { width: number; height: number },
+  safeArea?: CanvasSnapshot['safeArea'],
+): CanvasSnapshot {
   const layers = canvas
     .getObjects()
     .map((obj) => objectToLayer(obj))
@@ -256,6 +319,7 @@ export function serializeCanvas(canvas: Canvas, size: { width: number; height: n
     height: size.height,
     backgroundColor: String(canvas.backgroundColor ?? '#111318'),
     layers,
+    safeArea,
   }
 }
 
@@ -270,8 +334,18 @@ export async function remapSnapshotAssets(
   const next = cloneSnapshot(snapshot)
   for (const layer of next.layers) {
     if (layer.type === 'image') {
-      const cloned = await clone(layer.assetId)
+      const previousAsset = layer.assetId
+      const previousOriginal = layer.originalAssetId
+      const cloned = await clone(previousAsset)
       if (cloned) layer.assetId = cloned
+      if (previousOriginal) {
+        if (previousOriginal === previousAsset) {
+          layer.originalAssetId = layer.assetId
+        } else {
+          const original = await clone(previousOriginal)
+          if (original) layer.originalAssetId = original
+        }
+      }
     }
   }
   return next

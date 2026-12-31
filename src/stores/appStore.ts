@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { ensureSeeded } from '../db/seed'
+import { listFonts } from '../db/assets'
 import {
   getSettings,
   listChannels,
@@ -7,7 +8,8 @@ import {
   listTemplates,
   patchSettings,
 } from '../db/repository'
-import type { AppSettings, Channel, PageId, Project, Template } from '../types/models'
+import { registerStoredFonts } from '../lib/fonts'
+import type { AppSettings, Channel, FontRecord, PageId, Project, Template } from '../types/models'
 
 interface AppState {
   ready: boolean
@@ -15,6 +17,7 @@ interface AppState {
   channels: Channel[]
   templates: Template[]
   projects: Project[]
+  fonts: FontRecord[]
   settings: AppSettings | null
   activeProjectId?: string
   editorMode: 'full' | 'quick'
@@ -31,14 +34,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   channels: [],
   templates: [],
   projects: [],
+  fonts: [],
   settings: null,
   editorMode: 'full',
   boot: async () => {
     await ensureSeeded()
-    const [channels, templates, projects, settings] = await Promise.all([
+    await registerStoredFonts()
+    const [channels, templates, projects, fonts, settings] = await Promise.all([
       listChannels(),
       listTemplates(),
       listProjects(),
+      listFonts(),
       getSettings(),
     ])
     set({
@@ -46,19 +52,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       channels,
       templates,
       projects,
+      fonts,
       settings,
       page: settings.lastPage === 'editor' && settings.lastProjectId ? 'editor' : settings.lastPage,
       activeProjectId: settings.lastProjectId,
     })
   },
   refresh: async () => {
-    const [channels, templates, projects, settings] = await Promise.all([
+    await registerStoredFonts()
+    const [channels, templates, projects, fonts, settings] = await Promise.all([
       listChannels(),
       listTemplates(),
       listProjects(),
+      listFonts(),
       getSettings(),
     ])
-    set({ channels, templates, projects, settings })
+    set({ channels, templates, projects, fonts, settings })
   },
   setPage: async (page) => {
     set({ page })

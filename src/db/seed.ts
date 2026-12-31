@@ -1,5 +1,6 @@
 import { db } from './database'
 import { createId, now } from '../lib/ids'
+import { BUILTIN_FONTS } from '../lib/builtinFonts'
 import type { CanvasSnapshot, Channel, Template, TextLayer } from '../types/models'
 
 function textLayer(partial: Partial<TextLayer> & Pick<TextLayer, 'text' | 'role' | 'name'>): TextLayer {
@@ -219,9 +220,42 @@ function templateFor(channel: Channel): Template {
   }
 }
 
+async function upsertBuiltinFonts(): Promise<void> {
+  const t = now()
+  await db.transaction('rw', db.fonts, async () => {
+    for (const font of BUILTIN_FONTS) {
+      const existing = await db.fonts.get(font.id)
+      if (!existing) {
+        await db.fonts.put({
+          id: font.id,
+          family: font.family,
+          source: 'builtin',
+          createdAt: t,
+          updatedAt: t,
+        })
+        continue
+      }
+      if (existing.source === 'builtin' && existing.family !== font.family) {
+        await db.fonts.put({ ...existing, family: font.family, updatedAt: t })
+      }
+    }
+  })
+}
+
 export async function ensureSeeded(): Promise<void> {
   const settings = await db.settings.get('app')
-  if (settings?.seeded) return
+  if (settings?.seeded) {
+    if (settings.webpQuality == null || settings.autosaveEnabled == null) {
+      await db.settings.put({
+        ...settings,
+        webpQuality: settings.webpQuality ?? 0.9,
+        autosaveEnabled: settings.autosaveEnabled ?? true,
+        updatedAt: now(),
+      })
+    }
+    await upsertBuiltinFonts()
+    return
+  }
 
   const t = now()
   const channels = presetChannels()
@@ -230,24 +264,18 @@ export async function ensureSeeded(): Promise<void> {
       await db.channels.bulkPut(channels)
       await db.templates.bulkPut(channels.map(templateFor))
     }
-    if ((await db.fonts.count()) === 0) {
-      await db.fonts.put({
-        id: 'font-pretendard',
-        family: 'Pretendard',
-        source: 'builtin',
-        createdAt: t,
-        updatedAt: t,
-      })
-    }
     await db.settings.put({
       id: 'app',
       lastPage: 'dashboard',
       lastChannelId: channels[0]?.id,
       exportFormat: 'png',
       jpgQuality: 0.92,
+      webpQuality: 0.9,
+      autosaveEnabled: true,
       seeded: true,
       createdAt: settings?.createdAt ?? t,
       updatedAt: t,
     })
   })
+  await upsertBuiltinFonts()
 }

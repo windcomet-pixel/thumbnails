@@ -1,3 +1,5 @@
+import type { ExportFormat } from '../types/models'
+
 const INVALID = /[\\/:*?"<>|]/g
 
 export function sanitizeFilenamePart(value: string): string {
@@ -11,7 +13,7 @@ export function buildExportFilename(input: {
   variantName: string
   width: number
   height: number
-  ext: 'png' | 'jpg'
+  ext: ExportFormat
 }): string {
   const parts = [sanitizeFilenamePart(input.channelName)]
   const episode = input.episode?.trim()
