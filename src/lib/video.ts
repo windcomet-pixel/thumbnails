@@ -86,6 +86,31 @@ export function captureVideoFrame(video: HTMLVideoElement, mime: 'image/png' | '
   })
 }
 
+export function drawCoverFrame(
+  video: HTMLVideoElement,
+  canvas: HTMLCanvasElement,
+  destWidth: number,
+  destHeight: number,
+): boolean {
+  const sourceWidth = video.videoWidth
+  const sourceHeight = video.videoHeight
+  if (sourceWidth < 1 || sourceHeight < 1 || destWidth < 1 || destHeight < 1) return false
+  if (video.readyState < 2) return false
+  const width = Math.max(1, Math.round(destWidth))
+  const height = Math.max(1, Math.round(destHeight))
+  if (canvas.width !== width) canvas.width = width
+  if (canvas.height !== height) canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) return false
+  const cover = Math.max(width / sourceWidth, height / sourceHeight)
+  const drawWidth = sourceWidth * cover
+  const drawHeight = sourceHeight * cover
+  context.fillStyle = '#000'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)
+  return true
+}
+
 export async function captureVideoThumbnail(video: HTMLVideoElement, maxWidth = 120): Promise<string> {
   const scale = Math.min(1, maxWidth / Math.max(video.videoWidth, 1))
   const canvas = document.createElement('canvas')
